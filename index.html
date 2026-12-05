@@ -142,6 +142,7 @@ let LIST = null;
 async function list(){ return LIST ??= await getJSON('/surat') }
 
 /* ---------- Halaman daftar surat ---------- */
+let homeQ = '', homeY = 0;
 async function home(){
   $('#title').textContent = 'Al-Quran';
   $('#back').hidden = true;
@@ -150,6 +151,7 @@ async function home(){
   let data;
   try{ data = await list() }catch{ app.innerHTML = '<p class="msg">Gagal memuat. Cek koneksi internet, lalu tarik ulang halaman.<br><br>Surat yang sudah pernah dibuka tetap bisa dibaca offline.</p>'; return }
   const last = store.get('last', null);
+  app.onclick = null;
   app.innerHTML = `
     <input class="search" id="q" type="search" placeholder="Cari surat (nama, arti, atau nomor)" autocomplete="off">
     ${last ? `<button class="last" id="lastBtn"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span><small>Terakhir dibaca</small><b>${esc(last.nama)} : ${esc(last.ayat)}</b></span></button>` : ''}
@@ -164,9 +166,11 @@ async function home(){
       <div class="sinfo"><b>${esc(s.namaLatin)}</b><small>${esc(s.arti)} · ${esc(s.tempatTurun)} · ${+s.jumlahAyat} ayat</small></div>
       <div class="sar">${esc(s.nama)}</div></button>`).join('') || '<p class="msg">Tidak ketemu.</p>';
   };
-  render('');
-  $('#q').oninput = e => render(e.target.value);
-  $('#list').onclick = e => { const b = e.target.closest('.srow'); if(b) location.hash = 's'+b.dataset.n };
+  render(homeQ);
+  $('#q').value = homeQ;
+  $('#q').oninput = e => { homeQ = e.target.value; render(homeQ) };
+  $('#list').onclick = e => { const b = e.target.closest('.srow'); if(b){ homeY = scrollY; location.hash = 's'+b.dataset.n } };
+  requestAnimationFrame(() => scrollTo(0, homeY));
   if(last) $('#lastBtn').onclick = () => { location.hash = 's'+last.n+'-'+last.ayat };
   $('#dlAll').onclick = downloadAll;
 }
@@ -174,9 +178,14 @@ async function home(){
 async function downloadAll(){
   const btn = $('#dlAll'), info = $('#dlInfo');
   btn.disabled = true;
-  let ok = 0;
+  let ok = 0, cache = null;
+  try{ cache = await caches.open('quran-data-v1') }catch{}
   for(let n=1;n<=114;n++){
-    try{ await fetch(API+'/surat/'+n); ok++ }catch{}
+    try{
+      const url = API+'/surat/'+n;
+      const r = await fetch(url);
+      if(r.ok){ if(cache) await cache.put(url, r.clone()); ok++ }
+    }catch{}
     info.textContent = `${n}/114`;
   }
   info.textContent = ok===114 ? 'Selesai, semua surat bisa dibaca offline' : `${ok}/114 tersimpan, coba lagi untuk sisanya`;
@@ -191,6 +200,7 @@ async function surah(n, goAyat){
   app.innerHTML = '<p class="msg">Memuat surat…</p>';
   let s;
   try{ s = await getJSON('/surat/'+n) }catch{ app.innerHTML = '<p class="msg">Gagal memuat surat ini. Butuh internet untuk pertama kali dibuka.</p>'; return }
+  if(playing && playing.n !== +s.nomor) stopAudio();
   CUR = s;
   $('#title').textContent = s.namaLatin;
   const last = store.get('last', null);
@@ -250,7 +260,7 @@ function playAyat(no){
   el?.classList.add('on'); el?.scrollIntoView({behavior:'smooth', block:'center'});
   playing = {n:+CUR.nomor, no};
   audio.src = url;
-  audio.play().catch(() => toast('Audio butuh internet'));
+  audio.play().catch(err => { if(err.name !== 'AbortError'){ $('#pPlay').innerHTML = I.play; toast('Audio gagal diputar, cek internet') } });
   $('#player').classList.add('show');
   $('#pTitle').textContent = `${CUR.namaLatin} : ${no} · ${QARI[S.qari]}`;
   $('#pPlay').innerHTML = I.pause;
@@ -264,8 +274,9 @@ audio.onended = () => {
   if(S.auto && playing && CUR && +CUR.nomor === playing.n && playing.no < CUR.ayat.length) playAyat(playing.no + 1);
   else { $('#pPlay').innerHTML = I.play }
 };
+audio.onerror = () => { if(playing){ $('#pPlay').innerHTML = I.play; toast('Audio gagal diputar, cek internet') } };
 $('#pPlay').onclick = () => {
-  if(audio.paused){ audio.play(); $('#pPlay').innerHTML = I.pause } else { audio.pause(); $('#pPlay').innerHTML = I.play }
+  if(audio.paused){ audio.play().then(() => { $('#pPlay').innerHTML = I.pause }, () => toast('Audio gagal diputar, cek internet')) } else { audio.pause(); $('#pPlay').innerHTML = I.play }
 };
 $('#pStop').onclick = stopAudio;
 

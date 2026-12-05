@@ -1,5 +1,5 @@
 // Simpan tampilan app + data surat yang pernah dibuka, supaya bisa dibaca offline.
-const SHELL = 'quran-shell-v1';
+const SHELL = 'quran-shell-v2';
 const DATA = 'quran-data-v1';
 const FILES = ['./', 'index.html', 'manifest.json', 'icon.svg'];
 
@@ -32,8 +32,12 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // File app: cache dulu, kalau tidak ada ambil dari jaringan
+  // File app: ambil versi terbaru dari jaringan, pakai cache kalau offline
   if (url.origin === location.origin) {
-    e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request)));
+    e.respondWith(
+      fetch(e.request)
+        .then(r => { if (r.ok) { const c = r.clone(); caches.open(SHELL).then(x => x.put(e.request, c)); } return r; })
+        .catch(() => caches.match(e.request, { ignoreSearch: true }).then(hit => hit || caches.match('index.html')))
+    );
   }
 });
