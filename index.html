@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f3d33">
+<title>Al-Quran</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f3ea;--card:#fff;--ink:#1c2420;--mute:#6b7570;--line:#e4ded0;--pri:#0f3d33;--acc:#b8892f;--ar:34px}
+:root.dark{--bg:#0e1412;--card:#161e1b;--ink:#e9ece8;--mute:#8e9893;--line:#26302c;--pri:#0f3d33;--acc:#d9ae5c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--pri);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:8px}
+header h1{font-size:19px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{background:none;border:0;color:#fff;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;cursor:pointer}
+.ib:active{background:#ffffff22}
+.ib svg{width:22px;height:22px}
+.wrap{max-width:760px;margin:0 auto;padding:14px}
+.search{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:16px;outline:none}
+.search:focus{border-color:var(--acc)}
+.last{display:flex;align-items:center;gap:12px;background:var(--pri);color:#fff;border-radius:16px;padding:14px 16px;margin:14px 0;cursor:pointer;border:0;width:100%;text-align:left}
+.last small{opacity:.75;display:block;font-size:13px}
+.last b{font-size:17px}
+.dl{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mute);margin:6px 0 12px}
+.dl button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;cursor:pointer}
+.list{display:grid;gap:8px}
+.srow{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;width:100%;text-align:left}
+.num{width:38px;height:38px;flex:none;display:grid;place-items:center;font-size:14px;font-weight:600;color:var(--acc);border:1.5px solid var(--acc);border-radius:10px;transform:rotate(45deg)}
+.num span{transform:rotate(-45deg)}
+.sinfo{flex:1}
+.sinfo b{display:block}
+.sinfo small{color:var(--mute);font-size:13px}
+.sar{font-family:'Amiri Quran',serif;font-size:24px;color:var(--pri)}
+:root.dark .sar{color:var(--acc)}
+.hero{background:linear-gradient(160deg,#0f3d33,#1d5a4a);color:#fff;border-radius:18px;padding:20px;text-align:center;margin-bottom:14px}
+.hero .sar{color:#fff;font-size:34px}
+.hero p{margin:4px 0;opacity:.85;font-size:14px}
+.hero .bism{font-family:'Amiri Quran',serif;font-size:28px;margin-top:14px;opacity:1}
+.hbtn{margin-top:12px;display:inline-flex;gap:8px;align-items:center;background:#ffffff22;border:0;color:#fff;border-radius:999px;padding:10px 18px;cursor:pointer}
+.ayat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.ayat.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.atop{display:flex;align-items:center;gap:4px;background:var(--bg);border-radius:10px;padding:4px 4px 4px 12px;margin-bottom:12px}
+.atop b{flex:1;font-size:14px;color:var(--acc)}
+.atop .ib{color:var(--mute);width:40px;height:40px}
+.atop .ib.mark{color:var(--acc)}
+.ar{font-family:'Amiri Quran',serif;font-size:var(--ar);line-height:2.1;text-align:right;direction:rtl;margin:0 0 10px}
+.lt{color:var(--acc);font-size:15px;font-style:italic;margin:0 0 6px}
+.tr{font-size:15px;margin:0}
+.hide-lt .lt,.hide-tr .tr{display:none}
+.nav{display:flex;gap:10px;margin:16px 0}
+.nav button{flex:1;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.msg{text-align:center;color:var(--mute);padding:40px 10px}
+.player{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--pri);color:#fff;padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:none;align-items:center;gap:8px}
+.player.show{display:flex}
+.player .t{flex:1;font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.sheet{position:fixed;inset:0;z-index:9;background:#0008;display:none;align-items:flex-end}
+.sheet.show{display:flex}
+.panel{background:var(--card);width:100%;max-width:760px;margin:0 auto;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+.panel h2{margin:0 0 12px;font-size:18px}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.opt select{padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);max-width:60%}
+.opt input[type=checkbox]{width:22px;height:22px;accent-color:var(--pri)}
+.opt input[type=range]{width:50%;accent-color:var(--acc)}
+.close{margin-top:14px;width:100%;padding:14px;border:0;border-radius:14px;background:var(--pri);color:#fff;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#000c;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:10}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <button class="ib" id="back" hidden aria-label="Kembali"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <h1 id="title">Al-Quran</h1>
+  <button class="ib" id="setBtn" aria-label="Pengaturan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+</header>
+
+<main class="wrap" id="app"><p class="msg">Memuat…</p></main>
+
+<div class="player" id="player">
+  <button class="ib" id="pPlay" aria-label="Putar/jeda"></button>
+  <div class="t" id="pTitle"></div>
+  <button class="ib" id="pStop" aria-label="Tutup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+
+<div class="sheet" id="sheet">
+  <div class="panel">
+    <h2>Pengaturan</h2>
+    <label class="opt">Tampilkan latin <input type="checkbox" id="oLt"></label>
+    <label class="opt">Tampilkan terjemahan <input type="checkbox" id="oTr"></label>
+    <label class="opt">Mode gelap <input type="checkbox" id="oDark"></label>
+    <label class="opt">Ukuran huruf Arab <input type="range" id="oSize" min="24" max="52" step="2"></label>
+    <label class="opt">Qari <select id="oQari"></select></label>
+    <label class="opt">Lanjut ayat berikutnya otomatis <input type="checkbox" id="oAuto"></label>
+    <button class="close" id="closeSet">Selesai</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const API = 'https://equran.id/api/v2';
+const QARI = {'01':'Abdullah Al-Juhany','02':'Abdul Muhsin Al-Qasim','03':'Abdurrahman As-Sudais','04':'Ibrahim Al-Dossari','05':'Misyari Rasyid Al-Afasi','06':'Yasser Al-Dosari'};
+const BISM = 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ';
+const I = {
+  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
+  pause:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',
+  mark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
+  marked:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
+  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/></svg>'
+};
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('q_'+k); return v === null ? d : JSON.parse(v) }catch{ return d } },
+  set(k, v){ try{ localStorage.setItem('q_'+k, JSON.stringify(v)) }catch{} }
+};
+const S = Object.assign({lt:true, tr:true, dark:false, size:34, qari:'05', auto:true}, store.get('set', {}));
+
+function applySet(){
+  document.documentElement.classList.toggle('dark', S.dark);
+  document.documentElement.style.setProperty('--ar', S.size+'px');
+  document.body.classList.toggle('hide-lt', !S.lt);
+  document.body.classList.toggle('hide-tr', !S.tr);
+  store.set('set', S);
+}
+function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('show'),1800) }
+
+async function getJSON(path){
+  const r = await fetch(API+path);
+  if(!r.ok) throw new Error(r.status);
+  const j = await r.json();
+  return j.data ?? j;
+}
+let LIST = null;
+async function list(){ return LIST ??= await getJSON('/surat') }
+
+/* ---------- Halaman daftar surat ---------- */
+async function home(){
+  $('#title').textContent = 'Al-Quran';
+  $('#back').hidden = true;
+  const app = $('#app');
+  app.innerHTML = '<p class="msg">Memuat daftar surat…</p>';
+  let data;
+  try{ data = await list() }catch{ app.innerHTML = '<p class="msg">Gagal memuat. Cek koneksi internet, lalu tarik ulang halaman.<br><br>Surat yang sudah pernah dibuka tetap bisa dibaca offline.</p>'; return }
+  const last = store.get('last', null);
+  app.innerHTML = `
+    <input class="search" id="q" type="search" placeholder="Cari surat (nama, arti, atau nomor)" autocomplete="off">
+    ${last ? `<button class="last" id="lastBtn"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span><small>Terakhir dibaca</small><b>${esc(last.nama)} : ${esc(last.ayat)}</b></span></button>` : ''}
+    <div class="dl"><button id="dlAll">Unduh semua untuk offline</button><span id="dlInfo"></span></div>
+    <div class="list" id="list"></div>`;
+  const render = q => {
+    q = q.trim().toLowerCase().replace(/[-'\s]/g,'');
+    $('#list').innerHTML = data.filter(s => !q || String(s.nomor)===q ||
+      (s.namaLatin+s.arti).toLowerCase().replace(/[-'\s]/g,'').includes(q))
+    .map(s => `<button class="srow" data-n="${+s.nomor}">
+      <div class="num"><span>${+s.nomor}</span></div>
+      <div class="sinfo"><b>${esc(s.namaLatin)}</b><small>${esc(s.arti)} · ${esc(s.tempatTurun)} · ${+s.jumlahAyat} ayat</small></div>
+      <div class="sar">${esc(s.nama)}</div></button>`).join('') || '<p class="msg">Tidak ketemu.</p>';
+  };
+  render('');
+  $('#q').oninput = e => render(e.target.value);
+  $('#list').onclick = e => { const b = e.target.closest('.srow'); if(b) location.hash = 's'+b.dataset.n };
+  if(last) $('#lastBtn').onclick = () => { location.hash = 's'+last.n+'-'+last.ayat };
+  $('#dlAll').onclick = downloadAll;
+}
+
+async function downloadAll(){
+  const btn = $('#dlAll'), info = $('#dlInfo');
+  btn.disabled = true;
+  let ok = 0;
+  for(let n=1;n<=114;n++){
+    try{ await fetch(API+'/surat/'+n); ok++ }catch{}
+    info.textContent = `${n}/114`;
+  }
+  info.textContent = ok===114 ? 'Selesai, semua surat bisa dibaca offline' : `${ok}/114 tersimpan, coba lagi untuk sisanya`;
+  btn.disabled = false;
+}
+
+/* ---------- Halaman baca surat ---------- */
+let CUR = null;
+async function surah(n, goAyat){
+  $('#back').hidden = false;
+  const app = $('#app');
+  app.innerHTML = '<p class="msg">Memuat surat…</p>';
+  let s;
+  try{ s = await getJSON('/surat/'+n) }catch{ app.innerHTML = '<p class="msg">Gagal memuat surat ini. Butuh internet untuk pertama kali dibuka.</p>'; return }
+  CUR = s;
+  $('#title').textContent = s.namaLatin;
+  const last = store.get('last', null);
+  const prev = n>1, next = n<114;
+  app.innerHTML = `
+    <div class="hero">
+      <div class="sar">${esc(s.nama)}</div>
+      <p><b>${esc(s.namaLatin)}</b> · ${esc(s.arti)}</p>
+      <p>${esc(s.tempatTurun)} · ${+s.jumlahAyat} ayat</p>
+      ${n!=1 && n!=9 ? `<div class="bism">${BISM}</div>` : ''}
+      <button class="hbtn" id="playAll">${I.play} Putar dari awal</button>
+    </div>
+    ${s.ayat.map(a => `<article class="ayat" id="a${+a.nomorAyat}">
+      <div class="atop"><b>${+n}:${+a.nomorAyat}</b>
+        <button class="ib" data-act="play" data-a="${+a.nomorAyat}" aria-label="Putar ayat">${I.play}</button>
+        <button class="ib" data-act="copy" data-a="${+a.nomorAyat}" aria-label="Salin">${I.copy}</button>
+        <button class="ib ${last && last.n==n && last.ayat==a.nomorAyat ? 'mark' : ''}" data-act="mark" data-a="${+a.nomorAyat}" aria-label="Tandai terakhir dibaca">${last && last.n==n && last.ayat==a.nomorAyat ? I.marked : I.mark}</button>
+      </div>
+      <p class="ar">${esc(a.teksArab)}</p>
+      <p class="lt">${esc(a.teksLatin)}</p>
+      <p class="tr">${esc(a.teksIndonesia)}</p>
+    </article>`).join('')}
+    <div class="nav">
+      ${prev ? `<button data-go="${n-1}">‹ Surat sebelumnya</button>` : ''}
+      ${next ? `<button data-go="${n+1}">Surat berikutnya ›</button>` : ''}
+    </div>`;
+  $('#playAll').onclick = () => playAyat(1);
+  app.onclick = e => {
+    const g = e.target.closest('[data-go]'); if(g){ location.hash = 's'+g.dataset.go; return }
+    const b = e.target.closest('[data-act]'); if(!b) return;
+    const no = +b.dataset.a, a = s.ayat.find(x => +x.nomorAyat === no);
+    if(b.dataset.act === 'play') playAyat(no);
+    if(b.dataset.act === 'mark'){
+      store.set('last', {n, nama:s.namaLatin, ayat:no});
+      document.querySelectorAll('[data-act=mark]').forEach(x => { x.classList.remove('mark'); x.innerHTML = I.mark });
+      b.classList.add('mark'); b.innerHTML = I.marked; toast('Ditandai terakhir dibaca');
+    }
+    if(b.dataset.act === 'copy'){
+      const txt = `${a.teksArab}\n\n${a.teksLatin}\n\n"${a.teksIndonesia}"\n(QS. ${s.namaLatin} ${n}:${no})`;
+      navigator.clipboard?.writeText(txt).then(() => toast('Ayat disalin'), () => toast('Gagal menyalin'));
+    }
+  };
+  if(goAyat) requestAnimationFrame(() => document.getElementById('a'+goAyat)?.scrollIntoView({block:'start'}));
+  else scrollTo(0,0);
+}
+
+/* ---------- Audio ---------- */
+const audio = new Audio();
+let playing = null;
+function playAyat(no){
+  const a = CUR?.ayat.find(x => +x.nomorAyat === no);
+  if(!a) return stopAudio();
+  const url = a.audio?.[S.qari] || Object.values(a.audio || {})[0];
+  if(!url) return toast('Audio tidak tersedia');
+  document.querySelectorAll('.ayat.on').forEach(x => x.classList.remove('on'));
+  const el = document.getElementById('a'+no);
+  el?.classList.add('on'); el?.scrollIntoView({behavior:'smooth', block:'center'});
+  playing = {n:+CUR.nomor, no};
+  audio.src = url;
+  audio.play().catch(() => toast('Audio butuh internet'));
+  $('#player').classList.add('show');
+  $('#pTitle').textContent = `${CUR.namaLatin} : ${no} · ${QARI[S.qari]}`;
+  $('#pPlay').innerHTML = I.pause;
+}
+function stopAudio(){
+  audio.pause(); playing = null;
+  $('#player').classList.remove('show');
+  document.querySelectorAll('.ayat.on').forEach(x => x.classList.remove('on'));
+}
+audio.onended = () => {
+  if(S.auto && playing && CUR && +CUR.nomor === playing.n && playing.no < CUR.ayat.length) playAyat(playing.no + 1);
+  else { $('#pPlay').innerHTML = I.play }
+};
+$('#pPlay').onclick = () => {
+  if(audio.paused){ audio.play(); $('#pPlay').innerHTML = I.pause } else { audio.pause(); $('#pPlay').innerHTML = I.play }
+};
+$('#pStop').onclick = stopAudio;
+
+/* ---------- Pengaturan ---------- */
+$('#oQari').innerHTML = Object.entries(QARI).map(([k,v]) => `<option value="${k}">${v}</option>`).join('');
+const bind = (id, key, prop='checked') => { const el = $(id); el[prop] = S[key]; el.oninput = () => { S[key] = prop==='checked' ? el.checked : (prop==='valueAsNumber' ? el.valueAsNumber : el.value); applySet() } };
+bind('#oLt','lt'); bind('#oTr','tr'); bind('#oDark','dark'); bind('#oAuto','auto');
+bind('#oSize','size','valueAsNumber'); bind('#oQari','qari','value');
+$('#setBtn').onclick = () => $('#sheet').classList.add('show');
+$('#closeSet').onclick = () => $('#sheet').classList.remove('show');
+$('#sheet').onclick = e => { if(e.target.id === 'sheet') $('#sheet').classList.remove('show') };
+$('#back').onclick = () => { location.hash = '' };
+
+/* ---------- Router ---------- */
+function route(){
+  const m = location.hash.match(/^#s(\d+)(?:-(\d+))?$/);
+  if(m && +m[1]>=1 && +m[1]<=114) surah(+m[1], m[2] ? +m[2] : 0);
+  else home();
+}
+addEventListener('hashchange', route);
+applySet();
+route();
+
+if('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

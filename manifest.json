@@ -1,0 +1,14 @@
+{
+  "name": "Al-Quran",
+  "short_name": "Al-Quran",
+  "description": "Al-Quran dengan teks Arab, latin, terjemahan Indonesia, dan murottal",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f3ea",
+  "theme_color": "#0f3d33",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
